@@ -1,244 +1,207 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ghirbal غربال — Client-Side IOC Extraction & Triage</title>
-<meta name="description" content="Ghirbal (غربال — sieve): paste raw logs, phishing emails or threat reports and sift out classified, defang-aware IOCs with enrichment pivots and CSV / JSON / STIX 2.1 export. 100% client-side.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghirbal: sift the indicators out of any text</title>
+<meta name="description" content="Paste logs, the source of an email or a threat report. Ghirbal picks out the addresses, domains, hashes, CVE numbers and ATT&amp;CK techniques, reads and writes them defanged, and exports CSV, JSON or STIX 2.1. Everything happens in the browser.">
 <meta name="author" content="Ali AlEnezi">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Kufi+Arabic:wght@500;700&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23060B12'/><g fill='%232DD4E8'><circle cx='30' cy='32' r='5'/><circle cx='50' cy='32' r='5'/><circle cx='70' cy='32' r='5'/><circle cx='40' cy='50' r='5'/><circle cx='60' cy='50' r='5'/><circle cx='50' cy='70' r='6' fill='%23F5B03E'/></g></svg>">
 <style>
-:root{
-  --bg:#060B12; --panel:#0C141E; --panel2:#101B28; --panel3:#152234;
-  --line:rgba(125,160,190,.14); --line2:rgba(125,160,190,.28);
-  --text:#E6EDF5; --muted:#7A8DA1; --faint:#4C5E72;
-  --acc:#2DD4E8; --acc-dim:#15606C; --acc-glow:rgba(45,212,232,.13);
-  --amber:#F5B03E;
-  --ip:#4CC2FF; --ip6:#39A0E8; --dom:#7EE787; --url:#C79BFF; --hash:#FF9E64;
-  --email:#F778BA; --cve:#FF6B6B; --atk:#FFD166; --reg:#9FB2C8; --wal:#E8C547;
-  --mono:'JetBrains Mono',ui-monospace,monospace;
-  --disp:'Space Grotesk',system-ui,sans-serif;
-  --kufi:'Noto Kufi Arabic',sans-serif;
-  --r:10px;
+@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('about/fonts/alexandria-latin-400.woff2') format('woff2'); }
+@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('about/fonts/alexandria-latin-600.woff2') format('woff2'); }
+@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('about/fonts/alexandria-arabic-600.woff2') format('woff2'); unicode-range: U+0600-06FF; }
+:root {
+  color-scheme: dark;
+  --bg: #1d1a11; --deep: #14120b; --raised: #28241a; --line: #3f3a2b; --edge: #6d664f;
+  --ink: #f5f1e6; --soft: #c0b9a5; --faint: #968e78; --grain: #ffd36b; --on-grain: #1d1a11; --warn: #ffb38a;
+  --sans: 'Alexandria', system-ui, sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:var(--bg);color:var(--text);font-family:var(--disp);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
-button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
-button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+html { scroll-padding-top: 16px; }
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); }
+h1, h2, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1, h2 { font-weight: 600; }
+a { color: var(--grain); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--grain); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.wrap { width: min(1360px, 100% - 2 * clamp(16px, 4vw, 40px)); margin-inline: auto; }
 
-/* ── top bar ─────────────────────────────── */
-.top{border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(45,212,232,.05),transparent)}
-.wrap{max-width:1360px;margin:0 auto;padding:0 22px}
-.top .wrap{display:flex;align-items:center;gap:14px;padding-top:16px;padding-bottom:16px;flex-wrap:wrap}
-.mark{display:flex;align-items:center;gap:12px}
-.mark .ar{font-family:var(--kufi);font-weight:700;font-size:26px;color:var(--acc);line-height:1}
-.mark .en{font-weight:700;font-size:19px;letter-spacing:.02em}
-.mark .en small{display:block;font-family:var(--mono);font-weight:400;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.badge-local{
-  margin-left:auto;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;
-  color:var(--dom);border:1px solid rgba(126,231,135,.3);background:rgba(126,231,135,.07);
-  padding:6px 12px;border-radius:999px;
-}
-.badge-local .pulse{width:7px;height:7px;border-radius:50%;background:var(--dom);animation:pulse 2.2s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.top { background: var(--deep); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; min-height: 76px; padding-block: 12px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); font-weight: 600; font-size: 20px; text-decoration: none; }
+.brand img { width: 44px; height: 44px; }
+.brand [lang] { color: var(--grain); }
+.top nav { display: flex; gap: 0 24px; }
+.top nav :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: none; border: 0; color: var(--soft); font-size: 15px; text-decoration: none; cursor: pointer; }
+.top nav :is(a, button):hover { color: var(--ink); }
 
-/* ── sieve band (signature) ──────────────── */
-.sieve{position:relative;height:34px;overflow:hidden;border-bottom:1px solid var(--line);background:var(--panel)}
-.sieve .holes{
-  position:absolute;inset:0;
-  background-image:radial-gradient(circle 2.2px, var(--line2) 98%, transparent);
-  background-size:22px 12px;background-position:6px 6px;
-}
-.sieve .grain{position:absolute;top:-6px;width:5px;height:5px;border-radius:50%;background:var(--acc);opacity:.8;animation:fall linear infinite}
-.sieve .grain.a{left:12%;animation-duration:3.2s}
-.sieve .grain.b{left:38%;animation-duration:4.1s;animation-delay:1.2s;background:var(--amber)}
-.sieve .grain.c{left:63%;animation-duration:3.7s;animation-delay:.6s}
-.sieve .grain.d{left:86%;animation-duration:4.6s;animation-delay:2s;background:var(--url)}
-@keyframes fall{to{transform:translateY(44px)}}
-@media (prefers-reduced-motion:reduce){.sieve .grain,.badge-local .pulse{animation:none}}
+/* the bench: what goes in on one side, what is left in the sieve on the other */
+.bench { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; padding-block: 48px 72px; align-items: start; }
+h1 { font-size: clamp(30px, 1.2rem + 1.9vw, 42px); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+.say { margin-top: 16px; color: var(--soft); font-size: 17px; }
+.paste { margin-top: 28px; }
+.paste-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 8px; }
+.paste-head label { font-weight: 600; }
+#inMeta { color: var(--faint); font-size: 14px; }
+#input { display: block; width: 100%; min-height: 360px; padding: 16px; resize: vertical; background: var(--deep); border: 1px solid var(--edge); border-radius: 4px; font: 13.5px/1.7 var(--mono); }
+#input::placeholder { color: var(--faint); }
+.go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btn { min-height: 44px; padding: 8px 16px; background: var(--raised); border: 1px solid var(--line); border-radius: 4px; font-size: 15px; line-height: 1.3; cursor: pointer; }
+.btn:hover { border-color: var(--edge); }
+.btn:active { background: var(--deep); }
+.btn:disabled { color: var(--faint); cursor: default; border-color: var(--line); }
+.btn.main { background: var(--grain); border-color: var(--grain); color: var(--on-grain); font-weight: 600; }
+.btn[aria-pressed='true'] { background: var(--grain); border-color: var(--grain); color: var(--on-grain); font-weight: 600; }
 
-/* ── toolbar ─────────────────────────────── */
-.toolbar{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:30}
-.toolbar .wrap{display:flex;align-items:center;gap:9px;padding-top:11px;padding-bottom:11px;flex-wrap:wrap}
-.btn{
-  font-family:var(--mono);font-size:12px;padding:8px 13px;border-radius:var(--r);
-  border:1px solid var(--line2);background:var(--panel);color:var(--muted);transition:all .15s;
-}
-.btn:hover{color:var(--text);border-color:var(--acc-dim)}
-.btn.primary{color:#031015;background:var(--acc);border-color:var(--acc);font-weight:600}
-.btn.primary:hover{filter:brightness(1.12)}
-.btn.warn.on{color:#1A1206;background:var(--amber);border-color:var(--amber);font-weight:600}
-.btn.tog.on{color:var(--acc);border-color:var(--acc-dim);background:var(--acc-glow)}
-.spacer{flex:1}
-.filter{
-  display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line2);
-  border-radius:var(--r);padding:7px 12px;min-width:180px;
-}
-.filter input{background:none;border:none;outline:none;color:var(--text);font-family:var(--mono);font-size:12.5px;width:130px}
-.filter input::placeholder{color:var(--faint)}
-.exports{display:flex;gap:7px}
+/* the twelve meshes of the sieve */
+.mesh { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-inline-start: 1px solid var(--line); }
+.mesh li { border-inline-end: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--faint); font-size: 15px; }
+.mesh li:not(:has(a)), .mesh a { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 16px; }
+.mesh b { font-weight: 400; }
+.mesh a { color: var(--ink); text-decoration: none; }
+.mesh a b { color: var(--grain); font-weight: 600; font-size: 18px; line-height: 1; }
+.mesh a:hover { background: var(--raised); }
 
-/* ── main split ──────────────────────────── */
-main .wrap{display:grid;grid-template-columns:minmax(320px,4fr) 26px minmax(380px,6fr);gap:0;padding-top:20px;padding-bottom:52px;align-items:start}
-.pane-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:9px;display:flex;align-items:center;gap:8px}
-.pane-label .sw{width:8px;height:8px;border-radius:2px}
-.inpane textarea{
-  width:100%;min-height:520px;resize:vertical;background:var(--panel);border:1px solid var(--line2);
-  border-radius:var(--r);color:var(--text);font-family:var(--mono);font-size:12.5px;line-height:1.65;
-  padding:15px;outline:none;transition:border-color .15s;
-}
-.inpane textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-glow)}
-.inpane textarea::placeholder{color:var(--faint)}
-.in-meta{margin-top:8px;font-family:var(--mono);font-size:11.5px;color:var(--faint)}
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.tools .btn { min-height: 40px; padding: 6px 12px; font-size: 14px; }
+.find { flex: 1 1 160px; min-height: 40px; min-width: 0; padding: 6px 12px; background: var(--deep); border: 1px solid var(--edge); border-radius: 4px; font-size: 14px; }
+.find::placeholder { color: var(--faint); }
+.exports { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.exports > span { color: var(--soft); font-size: 14px; }
 
-/* funnel divider */
-.funnel{position:relative;align-self:stretch;margin-top:26px}
-.funnel::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(var(--line2),var(--acc-dim),var(--line2))}
-.funnel .tip{
-  position:absolute;left:50%;top:110px;transform:translateX(-50%) rotate(45deg);
-  width:9px;height:9px;border-right:2px solid var(--acc);border-top:2px solid var(--acc);
-}
+.group { margin-top: 32px; }
+.group h2 { font-size: 17px; }
+.group h2 button { display: flex; align-items: baseline; gap: 12px; width: 100%; min-height: 44px; padding: 8px 0; background: none; border: 0; border-bottom: 1px solid var(--edge); font-weight: 600; text-align: start; cursor: pointer; }
+.group h2 b { flex: 1; color: var(--grain); font-weight: 600; }
+.group h2 svg { width: 16px; height: 16px; align-self: center; fill: none; stroke: var(--soft); stroke-width: 1.8; }
+.group [aria-expanded='false'] svg { transform: rotate(-90deg); }
+.group li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.val { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; font: 14px/1.7 var(--mono); }
+.tag { color: var(--warn); font-size: 14px; }
+.links { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.links a { display: inline-flex; align-items: center; min-height: 32px; color: var(--soft); font-size: 14px; text-decoration-color: var(--edge); }
+.links a:hover { color: var(--ink); }
+.copy { min-height: 32px; padding: 0; background: none; border: 0; color: var(--grain); font-size: 14px; cursor: pointer; }
+.copy:hover { text-decoration: underline; text-underline-offset: 4px; }
+.empty { margin-top: 32px; color: var(--soft); }
 
-/* ── results ─────────────────────────────── */
-.stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.stat-chip{
-  font-family:var(--mono);font-size:12px;padding:6px 11px;border-radius:8px;
-  border:1px solid color-mix(in srgb,var(--c) 32%,transparent);
-  background:color-mix(in srgb,var(--c) 9%,transparent);color:var(--c);
-}
-.stat-chip b{font-weight:600}
-.empty{
-  border:1px dashed var(--line2);border-radius:var(--r);padding:64px 30px;text-align:center;color:var(--faint);
-  font-family:var(--mono);font-size:13px;
-}
-.empty .big{font-family:var(--kufi);font-size:40px;color:var(--acc-dim);display:block;margin-bottom:14px}
-.cat{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);margin-bottom:12px;overflow:hidden}
-.cat-head{
-  width:100%;display:flex;align-items:center;gap:10px;padding:11px 14px;text-align:left;
-  border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 5%,transparent);
-}
-.cat-head .sw{width:9px;height:9px;border-radius:2px;background:var(--c);flex:none}
-.cat-head h3{font-size:14px;font-weight:600;letter-spacing:.01em}
-.cat-head .n{font-family:var(--mono);font-size:12px;color:var(--c);margin-left:4px}
-.cat-head .chev{margin-left:auto;stroke:var(--faint);transition:transform .2s;flex:none}
-.cat.closed .chev{transform:rotate(-90deg)}
-.cat.closed .rows{display:none}
-.rows{border-top:1px solid var(--line)}
-.row{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line)}
-.row:last-child{border-bottom:none}
-.row:hover{background:var(--panel2)}
-.val{font-family:var(--mono);font-size:12.5px;word-break:break-all;flex:1;min-width:0}
-.tag{
-  font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:4px;flex:none;
-  letter-spacing:.05em;text-transform:uppercase;
-}
-.tag.priv{color:var(--amber);border:1px solid rgba(245,176,62,.4);background:rgba(245,176,62,.08)}
-.tag.type{color:var(--muted);border:1px solid var(--line2)}
-.acts{display:flex;gap:4px;flex:none;opacity:.55;transition:opacity .15s}
-.row:hover .acts{opacity:1}
-.icon-btn{
-  display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;
-  border:1px solid transparent;color:var(--muted);
-}
-.icon-btn:hover{color:var(--acc);border-color:var(--acc-dim);background:var(--acc-glow)}
-.icon-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
-.pivots{display:flex;gap:4px;flex:none}
-.pivot{
-  font-family:var(--mono);font-size:10px;padding:3px 7px;border-radius:5px;color:var(--faint);
-  border:1px solid var(--line);text-decoration:none;
-}
-.pivot:hover{color:var(--acc);border-color:var(--acc-dim)}
+.know { padding-block: 56px 64px; background: var(--deep); border-top: 1px solid var(--line); }
+.know h2 { font-size: 26px; line-height: 1.3; }
+.know h2 + p { max-width: 68ch; margin-top: 8px; color: var(--soft); }
+.scroll { margin-top: 28px; overflow-x: auto; }
+.know table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 15px; }
+.know :is(th, td) { padding: 12px 24px 12px 0; border-top: 1px solid var(--line); text-align: start; vertical-align: baseline; font-weight: 400; }
+.know thead th { color: var(--soft); border: 0; }
+.know tbody th { font-weight: 600; }
+.know td { color: var(--soft); }
+.know code { font: 14px/1.6 var(--mono); }
 
-/* toast */
-#toast{
-  position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(70px);z-index:60;
-  font-family:var(--mono);font-size:12.5px;color:#031015;background:var(--acc);
-  padding:9px 16px;border-radius:8px;transition:transform .25s;font-weight:600;
-}
-#toast.show{transform:translateX(-50%) translateY(0)}
+.foot { padding-block: 32px 40px; border-top: 1px solid var(--line); background: var(--deep); color: var(--soft); font-size: 15px; }
+.foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; }
+.foot p { max-width: 72ch; }
 
-footer{border-top:1px solid var(--line);padding:22px 0 38px;color:var(--faint);font-size:13px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center}
-footer a{color:var(--acc);text-decoration:none}
-footer a:hover{text-decoration:underline}
+#toast { position: fixed; inset-block-end: 24px; inset-inline-start: 50%; translate: -50% 0; padding: 10px 18px; background: var(--grain); color: var(--on-grain); border-radius: 4px; font-size: 15px; font-weight: 600; visibility: hidden; opacity: 0; }
+#toast.show { visibility: visible; opacity: 1; }
 
-@media (max-width:940px){
-  main .wrap{grid-template-columns:1fr}
-  .funnel{display:none}
-  .inpane textarea{min-height:260px}
-  .respane{margin-top:22px}
-  .pivots{display:none}
+/* the text stays beside a long list */
+@media (min-width: 1081px) and (min-height: 780px) { .bench > :first-child { position: sticky; top: 24px; } }
+@media (max-width: 1080px) { .bench { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-block: 36px 56px; } #input { min-height: 260px; } }
+@media (max-width: 560px) {
+  .mesh { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mesh li { font-size: 14px; }
+  .mesh li:not(:has(a)), .mesh a { padding: 12px; gap: 8px; }
+  .find { flex-basis: 100%; }
+  .group li { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .val, .links { grid-column: 1; }
+  .tag, .copy { grid-column: 2; }
+  .links:empty { display: none; }
 }
 </style>
+<link rel="icon" type="image/svg+xml" href="about/mark.svg">
+<meta property="og:image" content="https://siteq8.github.io/Ghirbal/about/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="about/guide.css">
 </head>
 <body>
-
 <header class="top">
   <div class="wrap">
-    <div class="mark">
-      <span class="ar" aria-hidden="true">غربال</span>
-      <span class="en">GHIRBAL<small>IOC sieve · extraction &amp; triage</small></span>
-    </div>
-    <div class="badge-local" title="All parsing happens locally in your browser. No indicator, log line or report ever leaves this page."><span class="pulse"></span>100% client-side — nothing leaves your browser</div>
+    <a class="brand" href="./"><img src="about/mark.svg" width="44" height="44" alt=""><span>Ghirbal</span><span lang="ar" dir="rtl">غربال</span></a>
+    <nav aria-label="Site">
+      <a class="sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a>
+      <button type="button" class="sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button>
+      <a href="https://github.com/SiteQ8/Ghirbal">GitHub</a>
+    </nav>
   </div>
 </header>
-<div class="sieve" aria-hidden="true">
-  <div class="holes"></div>
-  <span class="grain a"></span><span class="grain b"></span><span class="grain c"></span><span class="grain d"></span>
-</div>
-
-<div class="toolbar">
-  <div class="wrap">
-    <button class="btn primary" id="sampleBtn">Load sample</button>
-    <button class="btn" id="uploadBtn">Upload file</button>
-    <input type="file" id="fileInput" accept=".txt,.log,.eml,.csv,.json,.md,.html" hidden>
-    <button class="btn" id="clearBtn">Clear</button>
-    <span class="spacer"></span>
-    <button class="btn warn tog" id="defangBtn" aria-pressed="false" title="Render every indicator defanged for safe sharing">Defang output</button>
-    <button class="btn tog" id="privBtn" aria-pressed="false" title="Hide RFC1918 / loopback / link-local / reserved addresses">Hide private IPs</button>
-    <label class="filter">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Filter results…" autocomplete="off">
-    </label>
-    <span class="exports">
-      <button class="btn" id="csvBtn" title="Export as CSV">CSV</button>
-      <button class="btn" id="jsonBtn" title="Export as JSON">JSON</button>
-      <button class="btn" id="stixBtn" title="Export as STIX 2.1 bundle">STIX 2.1</button>
-      <button class="btn" id="listBtn" title="Export defanged plain-text list">Defanged list</button>
-    </span>
-  </div>
-</div>
 
 <main>
-  <div class="wrap">
-    <section class="inpane">
-      <div class="pane-label"><span class="sw" style="background:var(--faint)"></span>Raw input — logs · email headers · reports</div>
-      <textarea id="input" spellcheck="false" placeholder="Paste anything here — SIEM exports, phishing email source, PDF-copied threat reports, ransom notes, pcap strings…
-
-Defanged input is understood automatically:
-hxxps://evil[.]example[.]com   185.220[.]101.42   admin[at]corp[.]com"></textarea>
-      <div class="in-meta" id="inMeta">0 chars · 0 lines</div>
+  <div class="wrap bench">
+    <section>
+      <h1>Sift the indicators out of any text</h1>
+      <p class="say">Paste logs, the source of an email or a threat report. Ghirbal picks out the addresses, names, hashes and CVE numbers in it. The text never leaves your browser.</p>
+      <div class="paste">
+        <div class="paste-head"><label for="input">Raw text</label><span id="inMeta" role="status"></span></div>
+        <textarea id="input" spellcheck="false" autocomplete="off" placeholder="Paste anything here. Defanged text is read as it is:
+hxxps://evil[.]example, 203.0.113[.]42, admin[at]corp[.]example"></textarea>
+        <div class="go">
+          <button type="button" class="btn main" id="sampleBtn">Load the sample</button>
+          <button type="button" class="btn" id="uploadBtn">Open a file</button>
+          <input type="file" id="fileInput" accept=".txt,.log,.eml,.csv,.json,.md,.html" hidden>
+          <button type="button" class="btn" id="clearBtn">Clear</button>
+        </div>
+      </div>
     </section>
 
-    <div class="funnel" aria-hidden="true"><span class="tip"></span></div>
-
-    <section class="respane">
-      <div class="pane-label"><span class="sw" style="background:var(--acc)"></span>Sifted indicators</div>
-      <div class="stats" id="stats"></div>
+    <section aria-label="What was found">
+      <ul class="mesh" id="stats"></ul>
+      <div class="tools">
+        <button type="button" class="btn" id="defangBtn" aria-pressed="false" title="Write every indicator so that nobody can click it">Defang</button>
+        <button type="button" class="btn" id="privBtn" aria-pressed="false" title="Private, loopback, link local and other addresses that are not on the internet">Hide private addresses</button>
+        <input class="find" id="q" type="search" placeholder="Filter" aria-label="Filter the results" autocomplete="off">
+        <span class="exports" role="group" aria-label="Save the results">
+          <button type="button" class="btn" id="csvBtn">CSV</button>
+          <button type="button" class="btn" id="jsonBtn">JSON</button>
+          <button type="button" class="btn" id="stixBtn">STIX 2.1</button>
+          <button type="button" class="btn" id="listBtn" title="Every indicator on its own line, defanged">Text list</button>
+        </span>
+      </div>
+      <p class="empty" id="empty" role="status"></p>
       <div id="results"></div>
-      <div class="empty" id="empty"><span class="big">غربال</span>The sieve is empty. Paste raw text on the left —<br>indicators are extracted as you type.</div>
     </section>
   </div>
+
+  <section class="know">
+    <div class="wrap">
+      <h2>What it finds, and where it goes</h2>
+      <p>A link to one of these sites sends the indicator to it, and only when you press it. Think before you press it for an address that is yours.</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Types of indicators">
+        <table>
+          <thead><tr><th scope="col">Type</th><th scope="col">Can be looked up at</th><th scope="col">In a STIX 2.1 bundle</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">IPv4 addresses</th><td>VirusTotal, AbuseIPDB, Shodan</td><td>Indicator, <code>ipv4-addr</code></td></tr>
+            <tr><th scope="row">IPv6 addresses</th><td>VirusTotal, Shodan</td><td>Indicator, <code>ipv6-addr</code></td></tr>
+            <tr><th scope="row">Domains</th><td>VirusTotal, urlscan, WHOIS</td><td>Indicator, <code>domain-name</code></td></tr>
+            <tr><th scope="row">URLs</th><td>VirusTotal, urlscan</td><td>Indicator, <code>url</code></td></tr>
+            <tr><th scope="row">MD5, SHA-1 and SHA-256</th><td>VirusTotal, MalwareBazaar</td><td>Indicator, <code>file:hashes</code></td></tr>
+            <tr><th scope="row">Email addresses</th><td>No link</td><td>Indicator, <code>email-addr</code></td></tr>
+            <tr><th scope="row">Registry keys</th><td>No link</td><td>Indicator, <code>windows-registry-key</code></td></tr>
+            <tr><th scope="row">CVE identifiers</th><td>NVD, cve.org</td><td>Vulnerability</td></tr>
+            <tr><th scope="row">ATT&amp;CK techniques</th><td>attack.mitre.org</td><td>Left out</td></tr>
+            <tr><th scope="row">Bitcoin wallets</th><td>Blockchain.com</td><td>Left out</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer>
+<footer class="foot">
   <div class="wrap">
-    <span>Built by <b style="color:var(--text)">Ali AlEnezi</b> · <a href="https://3li.info" rel="noopener">3li.info</a> · <a href="https://github.com/SiteQ8/Ghirbal" rel="noopener">github.com/SiteQ8/Ghirbal</a></span>
-    <span>Pivot links (VT · Shodan · AbuseIPDB · urlscan · NVD · ATT&amp;CK) open third-party sites only when you click them.</span>
-    <span>MIT License</span>
+    <p>Ghirbal matches the shape of an indicator. It cannot say whether it is hostile, so check before you block.</p>
+    <p>MIT licence</p>
   </div>
 </footer>
 
@@ -246,7 +209,7 @@ hxxps://evil[.]example[.]com   185.220[.]101.42   admin[at]corp[.]com"></textare
 
 <script>
 "use strict";
-/* ───────────────────────── refang / defang ───────────────────────── */
+// ---- reading defanged text, and writing it
 function refang(t){
   return t
     .replace(/hxxps/gi,'https').replace(/hxxp/gi,'http').replace(/fxp/gi,'ftp')
@@ -262,7 +225,7 @@ function defang(v,type){
   return s;
 }
 
-/* ───────────────────────── extraction engine ─────────────────────── */
+// ---- extraction
 const FILE_EXT = new Set(('exe dll bat cmd ps1 vbs js jse wsf hta scr txt log md doc docx xls xlsx ppt pptx pdf rtf zip rar 7z tar gz bz2 jpg jpeg png gif bmp svg ico webp mp3 mp4 avi mov dat bin tmp sys ini cfg conf yml yaml json xml html htm css php asp aspx jsp py sh rb pl class jar war apk ipa db sqlite sql bak lnk iso img dmg msi cab reg pcap pcapng evtx dmp').split(' '));
 
 function ipv4Class(ip){
@@ -277,27 +240,27 @@ function ipv4Class(ip){
 }
 
 const TYPES=[
-  {key:'ip',    label:'IPv4 addresses',   color:'var(--ip)',
-   pivots:v=>[['VT',`https://www.virustotal.com/gui/ip-address/${v}`],['AbuseIPDB',`https://www.abuseipdb.com/check/${v}`],['Shodan',`https://www.shodan.io/host/${v}`]]},
-  {key:'ip6',   label:'IPv6 addresses',   color:'var(--ip6)',
-   pivots:v=>[['VT',`https://www.virustotal.com/gui/ip-address/${v}`],['Shodan',`https://www.shodan.io/host/${v}`]]},
-  {key:'domain',label:'Domains',          color:'var(--dom)',
-   pivots:v=>[['VT',`https://www.virustotal.com/gui/domain/${v}`],['urlscan',`https://urlscan.io/search/#page.domain%3A${v}`],['WHOIS',`https://who.is/whois/${v}`]]},
-  {key:'url',   label:'URLs',             color:'var(--url)',
-   pivots:v=>[['VT',`https://www.virustotal.com/gui/search/${encodeURIComponent(v)}`],['urlscan',`https://urlscan.io/search/#${encodeURIComponent('page.url:"'+v+'"')}`]]},
-  {key:'md5',   label:'MD5 hashes',       color:'var(--hash)',
-   pivots:v=>[['VT',`https://www.virustotal.com/gui/file/${v}`],['MalwareBazaar',`https://bazaar.abuse.ch/browse.php?search=md5%3A${v}`]]},
-  {key:'sha1',  label:'SHA-1 hashes',     color:'var(--hash)',
-   pivots:v=>[['VT',`https://www.virustotal.com/gui/file/${v}`],['MalwareBazaar',`https://bazaar.abuse.ch/browse.php?search=sha1%3A${v}`]]},
-  {key:'sha256',label:'SHA-256 hashes',   color:'var(--hash)',
-   pivots:v=>[['VT',`https://www.virustotal.com/gui/file/${v}`],['MalwareBazaar',`https://bazaar.abuse.ch/browse.php?search=sha256%3A${v}`]]},
-  {key:'email', label:'Email addresses',  color:'var(--email)', pivots:()=>[]},
-  {key:'cve',   label:'CVE identifiers',  color:'var(--cve)',
-   pivots:v=>[['NVD',`https://nvd.nist.gov/vuln/detail/${v}`],['MITRE',`https://www.cve.org/CVERecord?id=${v}`]]},
-  {key:'attack',label:'MITRE ATT&CK techniques', color:'var(--atk)',
-   pivots:v=>[['ATT&CK',`https://attack.mitre.org/techniques/${v.replace('.','/')}/`]]},
-  {key:'registry',label:'Registry keys',  color:'var(--reg)', pivots:()=>[]},
-  {key:'wallet',label:'Crypto wallets',   color:'var(--wal)',
+  {key:'ip',    label:'IPv4 addresses',
+   pivots:v=>[['VirusTotal',`https://www.virustotal.com/gui/ip-address/${v}`],['AbuseIPDB',`https://www.abuseipdb.com/check/${v}`],['Shodan',`https://www.shodan.io/host/${v}`]]},
+  {key:'ip6',   label:'IPv6 addresses',
+   pivots:v=>[['VirusTotal',`https://www.virustotal.com/gui/ip-address/${v}`],['Shodan',`https://www.shodan.io/host/${v}`]]},
+  {key:'domain',label:'Domains',
+   pivots:v=>[['VirusTotal',`https://www.virustotal.com/gui/domain/${v}`],['urlscan',`https://urlscan.io/search/#page.domain%3A${v}`],['WHOIS',`https://who.is/whois/${v}`]]},
+  {key:'url',   label:'URLs',
+   pivots:v=>[['VirusTotal',`https://www.virustotal.com/gui/search/${encodeURIComponent(v)}`],['urlscan',`https://urlscan.io/search/#${encodeURIComponent('page.url:"'+v+'"')}`]]},
+  {key:'md5',   label:'MD5 hashes',
+   pivots:v=>[['VirusTotal',`https://www.virustotal.com/gui/file/${v}`],['MalwareBazaar',`https://bazaar.abuse.ch/browse.php?search=md5%3A${v}`]]},
+  {key:'sha1',  label:'SHA-1 hashes',
+   pivots:v=>[['VirusTotal',`https://www.virustotal.com/gui/file/${v}`],['MalwareBazaar',`https://bazaar.abuse.ch/browse.php?search=sha1%3A${v}`]]},
+  {key:'sha256',label:'SHA-256 hashes',
+   pivots:v=>[['VirusTotal',`https://www.virustotal.com/gui/file/${v}`],['MalwareBazaar',`https://bazaar.abuse.ch/browse.php?search=sha256%3A${v}`]]},
+  {key:'email', label:'Email addresses', pivots:()=>[]},
+  {key:'cve',   label:'CVE identifiers',
+   pivots:v=>[['NVD',`https://nvd.nist.gov/vuln/detail/${v}`],['cve.org',`https://www.cve.org/CVERecord?id=${v}`]]},
+  {key:'attack',label:'ATT&CK techniques',
+   pivots:v=>[['attack.mitre.org',`https://attack.mitre.org/techniques/${v.replace('.','/')}/`]]},
+  {key:'registry',label:'Registry keys', pivots:()=>[]},
+  {key:'wallet',label:'Bitcoin wallets',
    pivots:v=>[['Blockchain',`https://www.blockchain.com/explorer/search?search=${v}`]]},
 ];
 const TYPE_BY_KEY=Object.fromEntries(TYPES.map(t=>[t.key,t]));
@@ -327,10 +290,11 @@ function extract(raw){
       add('ip',ip,c?[c]:[]);
     }
   }
-  // IPv6
-  for(const m of t.matchAll(/\b(?:[a-fA-F0-9]{1,4}:){2,7}(?::|[a-fA-F0-9]{1,4})\b/g)){
-    const v=m[0];
-    if((v.match(/:/g)||[]).length>=2 && /[a-fA-F0-9]/.test(v) && !/^(?:\d{1,2}:){2,}\d{1,2}$/.test(v)) add('ip6',v.toLowerCase());
+  // IPv6: a run of hex and colons, kept when the browser reads it as an address
+  for(const m of t.matchAll(/(?<![\w:.])[0-9a-f]{0,4}(?::[0-9a-f]{0,4}){2,7}(?![\w:])/gi)){
+    const v=m[0].toLowerCase();
+    if(v==='::') continue;
+    try{new URL('http://['+v+']/');add('ip6',v);}catch(e){}
   }
 
   // emails
@@ -355,7 +319,7 @@ function extract(raw){
   return out;
 }
 
-/* ───────────────────────── state + render ────────────────────────── */
+// ---- the page
 const state={defang:false,hidePriv:false,q:'',closed:new Set()};
 let extracted=Object.fromEntries(TYPES.map(t=>[t.key,new Map()]));
 
@@ -370,47 +334,33 @@ function visibleItems(key){
 }
 
 function render(){
-  const stats=$('stats'),results=$('results');
-  stats.innerHTML='';results.innerHTML='';
-  let total=0;
-  TYPES.forEach(tp=>{
-    const items=visibleItems(tp.key);
-    if(!items.length) return;
-    total+=items.length;
-    const chip=document.createElement('span');
-    chip.className='stat-chip';chip.style.setProperty('--c',tp.color);
-    chip.innerHTML=`<b>${items.length}</b> ${esc(tp.label)}`;
-    stats.appendChild(chip);
-
-    const cat=document.createElement('div');
-    cat.className='cat'+(state.closed.has(tp.key)?' closed':'');
-    cat.style.setProperty('--c',tp.color);
+  const index=$('stats'),results=$('results');
+  let total=0,groups='',cells='';
+  for(const tp of TYPES){
+    const items=visibleItems(tp.key),n=items.length;
+    cells+=`<li>${n?`<a href="#g-${tp.key}"><span>${esc(tp.label)}</span> <b>${n}</b></a>`:`<span>${esc(tp.label)}</span> <b>0</b>`}</li>`;
+    if(!n) continue;
+    total+=n;
+    const shut=state.closed.has(tp.key);
     const rows=items.map(it=>{
-      const shown=state.defang?defang(it.value, tp.key==='url'?'url':tp.key==='email'?'email':'') : it.value;
-      const tags=it.tags.map(x=>`<span class="tag priv">${esc(x)}</span>`).join('');
-      const pv=tp.pivots(it.value).map(([n,u])=>`<a class="pivot" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}</a>`).join('');
-      return `<div class="row">
-        <span class="val">${esc(shown)}</span>${tags}
-        <span class="pivots">${pv}</span>
-        <span class="acts"><button class="icon-btn" data-copy="${esc(shown)}" title="Copy" aria-label="Copy ${esc(shown)}">
-          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-        </button></span>
-      </div>`;
+      const shown=state.defang?defang(it.value,tp.key):it.value;
+      const links=tp.pivots(it.value).map(([name,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>`).join(' ');
+      return `<li><span class="val">${esc(shown)}</span>${it.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}<span class="links">${links}</span><button type="button" class="copy" data-copy="${esc(shown)}" aria-label="Copy ${esc(shown)}">Copy</button></li>`;
     }).join('');
-    cat.innerHTML=`<button class="cat-head" aria-expanded="${!state.closed.has(tp.key)}" data-cat="${tp.key}">
-        <span class="sw"></span><h3>${esc(tp.label)}</h3><span class="n">${items.length}</span>
-        <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-      </button><div class="rows">${rows}</div>`;
-    results.appendChild(cat);
-  });
-  $('empty').style.display=total?'none':'block';
+    groups+=`<section class="group" id="g-${tp.key}"><h2><button type="button" aria-expanded="${!shut}" data-cat="${tp.key}"><span>${esc(tp.label)}</span> <b>${n}</b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button></h2><ul${shut?' hidden':''}>${rows}</ul></section>`;
+  }
+  index.innerHTML=cells;results.innerHTML=groups;
+  const typed=$('input').value.trim(),found=TYPES.some(t=>extracted[t.key].size);
+  $('empty').hidden=total>0;
+  $('empty').textContent=!typed?'Nothing sifted yet. Paste a text, or load the sample to see how it works.':found?'Nothing left with this filter.':'No indicators in this text.';
+  for(const id of ['csvBtn','jsonBtn','stixBtn','listBtn']) $(id).disabled=!total;
 }
 
-/* events */
+// ---- what the buttons do
 $('results').addEventListener('click',e=>{
   const cp=e.target.closest('[data-copy]');
   if(cp){navigator.clipboard.writeText(cp.dataset.copy).then(()=>toast('Copied'));return;}
-  const ch=e.target.closest('.cat-head');
+  const ch=e.target.closest('[data-cat]');
   if(ch){const k=ch.dataset.cat;state.closed.has(k)?state.closed.delete(k):state.closed.add(k);render();}
 });
 let deb;
@@ -418,13 +368,14 @@ $('input').addEventListener('input',()=>{
   clearTimeout(deb);
   deb=setTimeout(()=>{
     const v=$('input').value;
-    $('inMeta').textContent=`${v.length.toLocaleString()} chars · ${v?v.split('\n').length:0} lines`;
+    const lines=v?v.split('\n').length:0;
+    $('inMeta').textContent=v?`${v.length.toLocaleString('en')} characters, ${lines.toLocaleString('en')} ${lines===1?'line':'lines'}`:'';
     extracted=extract(v);render();
   },160);
 });
 $('q').addEventListener('input',e=>{state.q=e.target.value;render();});
-$('defangBtn').onclick=function(){state.defang=!state.defang;this.classList.toggle('on');this.setAttribute('aria-pressed',state.defang);render();};
-$('privBtn').onclick=function(){state.hidePriv=!state.hidePriv;this.classList.toggle('on');this.setAttribute('aria-pressed',state.hidePriv);render();};
+$('defangBtn').onclick=function(){state.defang=!state.defang;this.setAttribute('aria-pressed',state.defang);render();};
+$('privBtn').onclick=function(){state.hidePriv=!state.hidePriv;this.setAttribute('aria-pressed',state.hidePriv);render();};
 $('clearBtn').onclick=()=>{$('input').value='';$('input').dispatchEvent(new Event('input'));};
 $('uploadBtn').onclick=()=>$('fileInput').click();
 $('fileInput').onchange=e=>{
@@ -434,7 +385,7 @@ $('fileInput').onchange=e=>{
 
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1400);}
 
-/* ───────────────────────── exports ───────────────────────── */
+// ---- exports
 function download(name,mime,content){
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([content],{type:mime}));
@@ -454,7 +405,7 @@ $('jsonBtn').onclick=()=>{
   download('ghirbal-iocs.json','application/json',JSON.stringify({tool:'Ghirbal',generated:new Date().toISOString(),iocs:by},null,2));
 };
 $('listBtn').onclick=()=>{
-  const lines=allRows().map(r=>defang(r.value, r.type==='url'?'url':r.type==='email'?'email':''));
+  const lines=allRows().map(r=>defang(r.value,r.type));
   download('ghirbal-defanged.txt','text/plain;charset=utf-8',lines.join('\n'));
 };
 $('stixBtn').onclick=()=>{
@@ -481,43 +432,74 @@ $('stixBtn').onclick=()=>{
     JSON.stringify({type:'bundle',id:'bundle--'+crypto.randomUUID(),objects},null,2));
 };
 
-/* ───────────────────────── sample ───────────────────────── */
-$('sampleBtn').onclick=()=>{
-  $('input').value=SAMPLE;$('input').dispatchEvent(new Event('input'));toast('Sample incident loaded');
-};
-const SAMPLE=`===== INCIDENT IR-2026-0142 — TRIAGE NOTES (synthetic sample) =====
-Analyst: SOC-T2 | Severity: High | Source: EDR + mail gateway + proxy
+// ---- sample
+$('sampleBtn').onclick=()=>{$('input').value=SAMPLE;$('input').scrollTop=0;$('input').dispatchEvent(new Event('input'));};
+// an invented incident: the addresses are the ones kept for documentation, the names end in
+// .example and the hashes are those of the EICAR test file
+const SAMPLE=`Incident notes (invented sample)
+Severity high. Seen by endpoint alerts, the mail gateway and the proxy.
 
-[Phishing wave]
-From: "IT Helpdesk" <support[at]corp-it-desk[.]com>
-Reply-To: refund.department@billing-secure-portal.net
-Lure URL: hxxps://login[.]corp-it-desk[.]com/session/verify?id=88231
-Redirect chain -> hxxp://cdn-static-delivery[.]net/o/payload.hta
+Phishing
+From: "IT Helpdesk" <support[at]corp-it-desk[.]example>
+Reply-To: refunds@billing-portal.example
+Link: hxxps://login[.]corp-it-desk[.]example/session/verify?id=88231
+Then: hxxp://files[.]static-delivery[.]example/o/payload.hta
 
-[Payload / EDR]
-Dropper:  invoice_march.hta
-MD5:      d41d8cd98f00b204e9800998ecf8427e
-SHA1:     3395856ce81f2b7382dee72602f798b642f14140
-SHA256:   275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
-Persistence: HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\UpdaterSvc
-Technique map: T1566.001 (spearphish attachment), T1547.001 (registry run key), T1105 (ingress tool transfer)
+On the machine
+Dropper: invoice_march.hta
+MD5     44d88612fea8a8f36de82e1278abb02f
+SHA-1   3395856ce81f2b7382dee72602f798b642f14140
+SHA-256 275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
+Run key: HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\UpdaterSvc
+Techniques: T1566.001, T1547.001, T1105
 
-[C2 / network]
-Beacon:   185.220.101.42:443 (JA3 matched)
-Fallback: 91.92.240[.]119 and 2a06:98c1:3121::7d3a
-Internal pivot attempts from 10.14.2.77 and 192.168.50.9 (contained)
-DNS:      exfil-sync.datavault-storage.com | telemetry.win-metrics[.]org
+On the network
+Calls home to 203.0.113.42:443 and 198.51.100[.]119, then 2001:db8:3121::7d3a
+Tried to reach us from 10.14.2.77 and 192.168.50.9, both contained
+DNS: sync.datavault.example, telemetry.win-metrics[.]example
 
-[Vulnerability angle]
-Initial access host unpatched for CVE-2024-21412 and CVE-2023-23397.
+How they got in
+The first host had no patch for CVE-2024-21412 and CVE-2023-23397
 
-[Ransom note artifacts]
-Contact:  recovery-desk@onionmail.org
-BTC:      1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2
-bech32:   bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq
-===== END =====`;
+Ransom note
+Contact: recovery-desk@mail.example
+BTC: 1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2
+BTC: bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq`;
 
 $('input').dispatchEvent(new Event('input'));
 </script>
+<!-- guide -->
+<dialog class="sq sq-notice" id="sq-notice" aria-labelledby="sq-nh" aria-describedby="sq-np">
+  <div class="sq-in">
+    <img src="about/mark.svg" width="52" height="52" alt="">
+    <h2 id="sq-nh"><span data-l="ar" lang="ar" dir="rtl">تنويه</span><span data-l="en" lang="en" dir="ltr">Disclaimer</span></h2>
+    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">غربال عمل مستقل لعلي العنزي، يعمل كله في متصفحك ولا يرسل النص الذي تلصقه، أما روابط البحث فترسل المؤشر إلى موقع خارجي حين تضغطها، ونتائجه تطابق شكل المؤشر ولا تثبت أنه خبيث، فلا تستخدمها في فحص أنظمة لا تملكها وليس معك إذن مكتوب بفحصها.</span><span data-l="en" lang="en" dir="ltr">Ghirbal is independent work by Ali AlEnezi. It runs in your browser and does not send the text you paste. The lookup links do send an indicator to another site when you press them. A match has the shape of an indicator and is not proof that it is hostile. Do not use the results to test systems you do not own or have no written permission to test.</span></p>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-enter autofocus><span data-l="ar" lang="ar" dir="rtl">ابدأ الاستخدام</span><span data-l="en" lang="en" dir="ltr">Continue</span></button>
+      <button type="button" class="sq-text" data-tour><span data-l="ar" lang="ar" dir="rtl">جولة في الأداة</span><span data-l="en" lang="en" dir="ltr">Take the tour</span></button>
+      <button type="button" class="sq-text" data-sq-lang><span data-l="ar" lang="ar" dir="rtl">English</span><span data-l="en" lang="en" dir="ltr">العربية</span></button>
+    </div>
+  </div>
+</dialog>
+<dialog class="sq sq-tour" id="sq-tour" aria-label="جولة في الأداة | A tour of the tool">
+  <div class="sq-ring" aria-hidden="true"></div>
+  <div class="sq-card">
+    <p class="sq-n"></p>
+    <div aria-live="polite">
+      <div class="sq-step" data-at="#input" hidden><h2><span data-l="ar" lang="ar" dir="rtl">النص</span><span data-l="en" lang="en" dir="ltr">The text</span></h2><p><span data-l="ar" lang="ar" dir="rtl">الصق فيه سجلا أو تقريرا أو مصدر رسالة، وتظهر النتائج وأنت تكتب.</span><span data-l="en" lang="en" dir="ltr">Paste a log, a report or the source of an email here. The results follow as you type.</span></p></div>
+      <div class="sq-step" data-at="#sampleBtn" hidden><h2><span data-l="ar" lang="ar" dir="rtl">حادثة للتجربة</span><span data-l="en" lang="en" dir="ltr">A sample to try</span></h2><p><span data-l="ar" lang="ar" dir="rtl">تملأ الخانة بحادثة مختلقة فيها الأنواع كلها.</span><span data-l="en" lang="en" dir="ltr">Fills the box with an invented incident that holds every type.</span></p></div>
+      <div class="sq-step" data-at="#stats" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الأنواع</span><span data-l="en" lang="en" dir="ltr">The types</span></h2><p><span data-l="ar" lang="ar" dir="rtl">عدد ما وجد من كل نوع، واضغط أي نوع لتنتقل إلى قائمته.</span><span data-l="en" lang="en" dir="ltr">How many of each type were found. Press one to go to its list.</span></p></div>
+      <div class="sq-step" data-at="#defangBtn" hidden><h2><span data-l="ar" lang="ar" dir="rtl">كتابة آمنة</span><span data-l="en" lang="en" dir="ltr">Safe to share</span></h2><p><span data-l="ar" lang="ar" dir="rtl">يكتب كل مؤشر بصورة لا تفتح بالضغط لتضعه في تقريرك.</span><span data-l="en" lang="en" dir="ltr">Writes every indicator in a form nobody can click by mistake.</span></p></div>
+      <div class="sq-step" data-at=".exports" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الحفظ</span><span data-l="en" lang="en" dir="ltr">Save the results</span></h2><p><span data-l="ar" lang="ar" dir="rtl">احفظها جدولا أو ملف JSON أو حزمة STIX 2.1 أو قائمة نصية.</span><span data-l="en" lang="en" dir="ltr">As a table, as JSON, as a STIX 2.1 bundle or as a plain list.</span></p></div>
+    </div>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-next><span class="more"><span data-l="ar" lang="ar" dir="rtl">التالي</span><span data-l="en" lang="en" dir="ltr">Next</span></span><span class="last"><span data-l="ar" lang="ar" dir="rtl">إنهاء</span><span data-l="en" lang="en" dir="ltr">Done</span></span></button>
+      <button type="button" class="sq-text" data-back><span data-l="ar" lang="ar" dir="rtl">السابق</span><span data-l="en" lang="en" dir="ltr">Back</span></button>
+      <button type="button" class="sq-text" data-end><span data-l="ar" lang="ar" dir="rtl">إنهاء الجولة</span><span data-l="en" lang="en" dir="ltr">End the tour</span></button>
+    </div>
+  </div>
+</dialog>
+<script src="about/guide.js" data-key="ghirbal-notice" defer></script>
+<!-- /guide -->
 </body>
 </html>
