@@ -27,10 +27,12 @@ intelligence analysts, and the text you paste never leaves the browser.
   `admin[at]corp[.]example` are understood as they are.
 - **Writes defanged text**: one button turns every indicator into a form nobody can
   click, for a report or a message.
-- **Marks addresses that are not on the internet**: private, loopback, link local,
-  shared, multicast and reserved IPv4 addresses carry a tag and can be hidden.
+- **Marks addresses that are not on the internet**: private, loopback, link-local,
+  multicast and reserved IPv4 addresses, and those a carrier shares between its
+  customers (`cgnat`), carry a tag and can be hidden.
 - **Leaves out file names**: `invoice.docx` is not taken for a domain.
-- **Links each indicator** to the sites where analysts look it up.
+- **Links to the sites where analysts look an indicator up**, for all types but email
+  addresses and registry keys.
 - **Exports** CSV, JSON, a STIX 2.1 bundle or a plain list, defanged.
 
 ![The same results, defanged and without the private addresses](docs/screenshots/03-defanged.png)
@@ -74,7 +76,12 @@ an address that is yours.
 
 Ghirbal matches the shape of an indicator. It does not know whether it is hostile, and a
 version number can look like an address. Text wrapped in base64, or defanged in an
-unusual way, has to be decoded first. Check before you block.
+unusual way, has to be decoded first.
+
+A bare name that ends in `.sh`, `.pl`, `.py`, `.md`, `.zip` or `.mov` is taken for a file,
+although these are endings of real domains too. It is found when it stands in a link or
+after an @. Of ATT&CK, only the numbers that begin with T1 are read, so the techniques for
+industrial systems, which begin with T0, are missed. Check before you block.
 
 <!-- about -->
 ## The author and the book

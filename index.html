@@ -22,7 +22,8 @@ html { scroll-padding-top: 16px; }
 body { background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); }
 h1, h2, p, ul { margin: 0; padding: 0; }
 ul { list-style: none; }
-h1, h2 { font-weight: 600; }
+h1, h2 { font-weight: 600; text-wrap: balance; }
+p { text-wrap: pretty; }
 a { color: var(--grain); text-decoration-thickness: 1px; text-underline-offset: 4px; }
 button, input, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--grain); outline-offset: 2px; }
@@ -112,12 +113,20 @@ h1 { font-size: clamp(30px, 1.2rem + 1.9vw, 42px); line-height: 1.2; letter-spac
 @media (max-width: 560px) {
   .mesh { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mesh li { font-size: 14px; }
-  .mesh li:not(:has(a)), .mesh a { padding: 12px; gap: 8px; }
+  .mesh li:not(:has(a)), .mesh a { padding: 12px 10px; gap: 6px; }
+  .go .btn { padding-inline: 12px; }
   .find { flex-basis: 100%; }
   .group li { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
   .val, .links { grid-column: 1; }
-  .tag, .copy { grid-column: 2; }
+  .tag, .copy { grid-column: 2; justify-self: end; }
   .links:empty { display: none; }
+  .scroll { overflow: visible; }
+  .know table { display: block; min-width: 0; }
+  .know thead { display: none; }
+  .know tbody { display: block; }
+  .know tr { display: block; padding: 12px 0; border-top: 1px solid var(--line); }
+  .know :is(tbody th, td) { display: block; padding: 0; border: 0; }
+  .know td::before { content: attr(data-l) ': '; color: var(--faint); }
 }
 </style>
 <link rel="icon" type="image/svg+xml" href="about/mark.svg">
@@ -159,7 +168,7 @@ hxxps://evil[.]example, 203.0.113[.]42, admin[at]corp[.]example"></textarea>
       <ul class="mesh" id="stats"></ul>
       <div class="tools">
         <button type="button" class="btn" id="defangBtn" aria-pressed="false" title="Write every indicator so that nobody can click it">Defang</button>
-        <button type="button" class="btn" id="privBtn" aria-pressed="false" title="Private, loopback, link local and other addresses that are not on the internet">Hide private addresses</button>
+        <button type="button" class="btn" id="privBtn" aria-pressed="false" title="Private, loopback, link-local and other addresses that are not on the internet">Hide private addresses</button>
         <input class="find" id="q" type="search" placeholder="Filter" aria-label="Filter the results" autocomplete="off">
         <span class="exports" role="group" aria-label="Save the results">
           <button type="button" class="btn" id="csvBtn">CSV</button>
@@ -181,16 +190,16 @@ hxxps://evil[.]example, 203.0.113[.]42, admin[at]corp[.]example"></textarea>
         <table>
           <thead><tr><th scope="col">Type</th><th scope="col">Can be looked up at</th><th scope="col">In a STIX 2.1 bundle</th></tr></thead>
           <tbody>
-            <tr><th scope="row">IPv4 addresses</th><td>VirusTotal, AbuseIPDB, Shodan</td><td>Indicator, <code>ipv4-addr</code></td></tr>
-            <tr><th scope="row">IPv6 addresses</th><td>VirusTotal, Shodan</td><td>Indicator, <code>ipv6-addr</code></td></tr>
-            <tr><th scope="row">Domains</th><td>VirusTotal, urlscan, WHOIS</td><td>Indicator, <code>domain-name</code></td></tr>
-            <tr><th scope="row">URLs</th><td>VirusTotal, urlscan</td><td>Indicator, <code>url</code></td></tr>
-            <tr><th scope="row">MD5, SHA-1 and SHA-256</th><td>VirusTotal, MalwareBazaar</td><td>Indicator, <code>file:hashes</code></td></tr>
-            <tr><th scope="row">Email addresses</th><td>No link</td><td>Indicator, <code>email-addr</code></td></tr>
-            <tr><th scope="row">Registry keys</th><td>No link</td><td>Indicator, <code>windows-registry-key</code></td></tr>
-            <tr><th scope="row">CVE identifiers</th><td>NVD, cve.org</td><td>Vulnerability</td></tr>
-            <tr><th scope="row">ATT&amp;CK techniques</th><td>attack.mitre.org</td><td>Left out</td></tr>
-            <tr><th scope="row">Bitcoin wallets</th><td>Blockchain.com</td><td>Left out</td></tr>
+            <tr><th scope="row">IPv4 addresses</th><td data-l="Looked up at">VirusTotal, AbuseIPDB, Shodan</td><td data-l="In STIX">Indicator, <code>ipv4-addr</code></td></tr>
+            <tr><th scope="row">IPv6 addresses</th><td data-l="Looked up at">VirusTotal, Shodan</td><td data-l="In STIX">Indicator, <code>ipv6-addr</code></td></tr>
+            <tr><th scope="row">Domains</th><td data-l="Looked up at">VirusTotal, urlscan, WHOIS</td><td data-l="In STIX">Indicator, <code>domain-name</code></td></tr>
+            <tr><th scope="row">URLs</th><td data-l="Looked up at">VirusTotal, urlscan</td><td data-l="In STIX">Indicator, <code>url</code></td></tr>
+            <tr><th scope="row">MD5, SHA-1 and SHA-256</th><td data-l="Looked up at">VirusTotal, MalwareBazaar</td><td data-l="In STIX">Indicator, <code>file:hashes</code></td></tr>
+            <tr><th scope="row">Email addresses</th><td data-l="Looked up at">No link</td><td data-l="In STIX">Indicator, <code>email-addr</code></td></tr>
+            <tr><th scope="row">Registry keys</th><td data-l="Looked up at">No link</td><td data-l="In STIX">Indicator, <code>windows-registry-key</code></td></tr>
+            <tr><th scope="row">CVE identifiers</th><td data-l="Looked up at">NVD, cve.org</td><td data-l="In STIX">Vulnerability</td></tr>
+            <tr><th scope="row">ATT&amp;CK techniques</th><td data-l="Looked up at">attack.mitre.org</td><td data-l="In STIX">Left out</td></tr>
+            <tr><th scope="row">Bitcoin wallets</th><td data-l="Looked up at">Blockchain.com</td><td data-l="In STIX">Left out</td></tr>
           </tbody>
         </table>
       </div>
@@ -369,7 +378,7 @@ $('input').addEventListener('input',()=>{
   deb=setTimeout(()=>{
     const v=$('input').value;
     const lines=v?v.split('\n').length:0;
-    $('inMeta').textContent=v?`${v.length.toLocaleString('en')} characters, ${lines.toLocaleString('en')} ${lines===1?'line':'lines'}`:'';
+    $('inMeta').textContent=v?`${v.length.toLocaleString('en')} ${v.length===1?'character':'characters'}, ${lines.toLocaleString('en')} ${lines===1?'line':'lines'}`:'';
     extracted=extract(v);render();
   },160);
 });
