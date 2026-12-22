@@ -83,6 +83,8 @@ although these are endings of real domains too. It is found when it stands in a 
 after an @. Of ATT&CK, only the numbers that begin with T1 are read, so the techniques for
 industrial systems, which begin with T0, are missed. Check before you block.
 
+`node tests/extract.test.js` asks the page's own code what it takes out of a few lines.
+
 <!-- about -->
 ## The author and the book
 
