@@ -83,10 +83,10 @@ unusual way, has to be decoded first. Check before you block.
 
 Ghirbal is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When reports begin to carry a new kind of indicator, or a new way of writing one, its pattern is added here and tried on real text before it goes into the chapter. It adds:
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). New kinds of indicator, and new ways of writing them, keep turning up in reports. None goes into the chapter before its pattern has been tried in Ghirbal on real text. It adds:
 
 - A small example in secure design: a tool that handles sensitive text in the browser and sends none of it to a server (chapter 9, Application Security and Open Banking)
-- The twelve types of indicator and how each is recognised in a text (chapter 19, Security Operations, Threat Intelligence and Incident Response)
+- Twelve types of indicator, and how each is recognised in a text (chapter 19, Security Operations, Threat Intelligence and Incident Response)
 - An exercise on an invented incident: take out its indicators and share them as STIX (chapter 19, Security Operations, Threat Intelligence and Incident Response)
 
 The [About page](https://siteq8.github.io/Ghirbal/about/) shows where each of these lands in the book.
@@ -105,10 +105,10 @@ The [About page](https://siteq8.github.io/Ghirbal/about/) shows where each of th
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-حين يشيع في التقارير نوع جديد من المؤشرات أو طريقة جديدة في كتابتها يضاف نمطها إلى الأداة ويجرب على نص حقيقي، ثم يدخل في الفصل.
+تظهر في التقارير أنواع جديدة من المؤشرات وطرق جديدة في كتابتها، ولا يدخل شيء منها في الفصل قبل أن يجرب نمطه في غربال على نص حقيقي.
 
 - مثال صغير في التطوير الآمن: أداة تعالج بيانات حساسة في المتصفح ولا ترسلها إلى خادم (الفصل 9، أمن التطبيقات والتطوير الآمن)
-- الأنواع الاثنا عشر لمؤشرات الاختراق وكيف يعرف كل منها في النص (الفصل 14، مراقبة الأمن والعمليات الأمنية)
+- اثنا عشر نوعا من مؤشرات الاختراق وكيف يعرف كل منها في النص (الفصل 14، مراقبة الأمن والعمليات الأمنية)
 - تمرين على حادثة مختلقة: استخراج مؤشراتها وتجهيزها للمشاركة بصيغة STIX (الفصل 15، الاستجابة للحوادث والتحقيق الرقمي)
 
 في [صفحة عن الأداة](https://siteq8.github.io/Ghirbal/about/ar/) موضع كل إضافة من فصول الكتاب.
