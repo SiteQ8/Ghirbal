@@ -1,82 +1,40 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<!-- head -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
-<title>About Ghirbal</title>
-<meta name="description" content="Ghirbal is for analysts. Paste a log, a report or a suspicious email and it picks out the indicators of compromise, sorted by type and written so that nobody can click them.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Ghirbal | Takes the indicators out of an email or a log</title>
+<meta name="description" content="Paste a log or an email and it pulls out the addresses, links and hashes.">
 <meta name="author" content="Ali AlEnezi">
 <link rel="canonical" href="https://siteq8.github.io/Ghirbal/about/">
-<link rel="alternate" hreflang="en" href="https://siteq8.github.io/Ghirbal/about/">
 <link rel="alternate" hreflang="ar" href="https://siteq8.github.io/Ghirbal/about/ar/">
+<link rel="alternate" hreflang="en" href="https://siteq8.github.io/Ghirbal/about/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="About Ghirbal">
-<meta property="og:description" content="Ghirbal is for analysts. Paste a log, a report or a suspicious email and it picks out the indicators of compromise, sorted by type and written so that nobody can click them.">
+<meta property="og:title" content="Ghirbal | Takes the indicators out of an email or a log">
+<meta property="og:description" content="Paste a log or an email and it pulls out the addresses, links and hashes.">
 <meta property="og:url" content="https://siteq8.github.io/Ghirbal/about/">
-<meta property="og:image" content="https://siteq8.github.io/Ghirbal/about/share.jpg">
+<meta property="og:image" content="https://siteq8.github.io/Ghirbal/about/share-en.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4f8f5">
 <link rel="icon" type="image/svg+xml" href="mark.svg">
-<link rel="stylesheet" href="about.css">
+<link rel="stylesheet" href="page.css">
+<script src="film.js" defer></script>
+<!-- /head -->
 </head>
-<body>
-<a class="skip" href="#main">Skip to the content</a>
-<header class="top">
-  <div class="wrap">
-    <a class="mark" href="../"><img src="mark.svg" width="44" height="44" alt=""><span>Ghirbal</span></a>
-    <div class="ends">
-      <a class="lang" href="ar/" lang="ar" hreflang="ar">العربية</a>
-      <a class="open" href="../">Open the tool</a>
-    </div>
-  </div>
-</header>
-<main id="main">
-  <section class="head">
-    <div class="wrap">
-      <div class="say">
-        <h1>About <span class="name">Ghirbal</span></h1>
-        <p class="lead">Ghirbal is for analysts. Paste a log, a report or a suspicious email and it picks out the indicators of compromise, sorted by type and written so that nobody can click them.</p>
-        <p class="lead">Its information is used to update Ali AlEnezi’s textbook, Cybersecurity in the Gulf.</p>
-        <p class="actions"><a class="btn" href="https://cyberingulf.3li.info/">The book’s website</a> <a class="textlink" href="https://gulfcyber.3li.info/">His Arabic reference book</a></p>
-      </div>
-      <div class="stage">
-        <a class="screen" href="../" tabindex="-1" aria-hidden="true"><img src="shot-en.webp" width="1200" height="750" alt=""></a>
-        <a class="books" href="https://cyberingulf.3li.info/"><img src="books-en.webp" width="800" height="674" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
-      </div>
-    </div>
-  </section>
-  <section class="who" aria-labelledby="author">
-    <div class="wrap">
-      <div class="who-head">
-        <img class="who-face" src="author.webp" width="440" height="440" alt="Ali AlEnezi" loading="lazy">
-        <h2 id="author">Ali AlEnezi</h2>
-        <p>Senior security architect in Kuwait</p>
-        <p><a href="https://3li.info" rel="author" dir="ltr">3li.info</a></p>
-      </div>
-      <dl class="who-facts"><div><dt>Security architecture</dt><dd>Leads security architecture at one of the largest financial institutions in Kuwait.</dd></div><div><dt>Committees</dt><dd>Chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.</dd></div><div><dt>Board</dt><dd>A former board member of one of the largest information technology companies in Kuwait.</dd></div><div><dt>Education</dt><dd>Two master’s degrees from Kuwait University, in information technology and in library and information science.</dd></div><div><dt>Research</dt><dd><a href="https://www.researchgate.net/publication/384449388">Published papers on applying security controls in Kuwait.</a></dd></div><div><dt>Tools</dt><dd><a href="https://github.com/SiteQ8">Cybersecurity tools for the Arabian Gulf, with their code on GitHub.</a></dd></div></dl>
-    </div>
-  </section>
-  <section class="adds" aria-labelledby="adds">
-    <div class="wrap">
-      <div class="adds-head"><h2 id="adds">What the tool adds to the book</h2><p>New kinds of indicator, and new ways of writing them, keep turning up in reports. None goes into the chapter before its pattern has been tried in Ghirbal on real text.</p></div>
-      <div class="flow">
-      <p class="flow-h"><a href="https://cyberingulf.3li.info/">Cybersecurity in the Gulf</a></p>
-      <ul class="flow-adds"><li>A small example in secure design: a tool that handles sensitive text in the browser and sends none of it to a server</li><li>Twelve types of indicator, and how each is recognised in a text</li><li>An exercise on an invented incident: take out its indicators and share them as STIX</li></ul>
-      <svg class="flow-lines" viewBox="0 0 100 23" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 3.83C48 3.83 52 8.5 100 8.5"/><path d="M0 11.50C48 11.50 52 18.5 100 18.5"/><path d="M0 19.17C48 19.17 52 18.5 100 18.5"/></svg>
-      <ol class="flow-toc n23"><li><span class="n">1</span> <span class="t">The Gulf as a Cyber Theatre</span></li><li><span class="n">2</span> <span class="t">Threat Actors and Landmark Incidents</span></li><li><span class="n">3</span> <span class="t">National Cybersecurity Governance</span></li><li><span class="n">4</span> <span class="t">Laws, Regulations, and Standards</span></li><li><span class="n">5</span> <span class="t">Principles of Security Engineering and Risk</span></li><li><span class="n">6</span> <span class="t">Identity, Access and National Digital Identity</span></li><li><span class="n">7</span> <span class="t">Cryptography and Trust Infrastructure</span></li><li><span class="n">8</span> <span class="t">Network and Cloud Security, Residency and Sovereignty</span></li><li class="on"><span class="n">9</span> <span class="t">Application Security and Open Banking</span><ul class="own"><li>A small example in secure design: a tool that handles sensitive text in the browser and sends none of it to a server</li></ul></li><li><span class="n">10</span> <span class="t">Data Protection and Privacy Engineering</span></li><li><span class="n">11</span> <span class="t">Security Architecture in Practice</span></li><li><span class="n">12</span> <span class="t">Zero Trust Architecture</span></li><li><span class="n">13</span> <span class="t">Post Quantum Migration</span></li><li><span class="n">14</span> <span class="t">Critical Infrastructure and Operational Technology</span></li><li><span class="n">15</span> <span class="t">Telecommunications and Digital Infrastructure</span></li><li><span class="n">16</span> <span class="t">Healthcare Security</span></li><li><span class="n">17</span> <span class="t">Financial Services Security</span></li><li><span class="n">18</span> <span class="t">Government, Smart Cities and Digital Services</span></li><li class="on"><span class="n">19</span> <span class="t">Security Operations, Threat Intelligence and Incident Response</span><ul class="own"><li>Twelve types of indicator, and how each is recognised in a text</li><li>An exercise on an invented incident: take out its indicators and share them as STIX</li></ul></li><li><span class="n">20</span> <span class="t">Offensive Security and Assurance</span></li><li><span class="n">21</span> <span class="t">People, Culture and Workforce</span></li><li><span class="n">22</span> <span class="t">Emerging Technologies</span></li><li><span class="n">23</span> <span class="t">Cyber Resilience and National Strategy</span></li></ol>
-    </div>
-    </div>
-  </section>
+<body class="f-text">
+<a class="skip" href="#message">Skip to the message</a>
+<header class="bar"><div class="wrap"><a class="who" href="https://github.3li.info/"><span class="by">Tools by&nbsp;</span>Ali AlEnezi</a><nav><a class="code" href="https://github.com/SiteQ8/Ghirbal">Code</a><a href="ar/" lang="ar" hreflang="ar">العربية</a><a class="go" href="../">Open Ghirbal</a></nav></div></header>
+<main>
+  <div class="hero wrap"><div class="open"><h1>Ghirbal</h1> <p>takes the addresses, domains, links and hashes out of an email, a log or a report, sorts them by kind, and writes them so that nobody opens one by mistake.</p></div><p class="who2">For analysts and for incident reports. The text stays in your browser.</p><figure class="film"><video src="flow.mp4" poster="flow.jpg" data-phone="flow-phone" width="1600" height="1056" loop muted playsinline preload="metadata" aria-label="Ten seconds of Ghirbal: the source of a phishing email goes in, and nine indicators come out, written so that nobody opens them by mistake"></video><button type="button" hidden></button><figcaption>The source of a phishing email as it arrived. Nine indicators come out of it, and two clicks hide the internal address and defang the rest.</figcaption></figure></div>
+  <section class="s wrap" id="message"><h2>One message and what is in it</h2><p>This is the source of a phishing email. Under each indicator stands the kind that Ghirbal gave it.</p><ol class="src"><li data-n="1"><div>Received: from <span class="g"><b>mx.parcel-desk.example</b><small><bdi dir="ltr">Domain</bdi></small></span></div></li><li data-n="2"><div> (<span class="g"><b>203.0.113.66</b><small><bdi dir="ltr">IPv4 address</bdi></small></span>)</div></li><li data-n="3"><div> by <span class="g"><b>mail.office.example</b><small><bdi dir="ltr">Domain</bdi></small></span> (<span class="g in"><b>10.14.2.7</b><small><bdi dir="ltr">IPv4, internal</bdi></small></span>)</div></li><li data-n="4"><div>From: &quot;Parcel desk&quot; &lt;<span class="g"><b>notice@parcel-desk.example</b><small><bdi dir="ltr">Email address</bdi></small></span>&gt;</div></li><li data-n="5"><div>Subject: Your parcel is waiting</div></li><li data-n="6"><div></div></li><li data-n="7"><div>Dear customer, a fee of 1.250 is due before noon.</div></li><li data-n="8"><div>Pay here: <span class="g"><b>https://pay.parcel-desk.example/q?id=88231</b><small><bdi dir="ltr">Link</bdi></small></span></div></li><li data-n="9"><div>or open the form in <span class="g no"><b>invoice_2212.hta</b><small><bdi dir="ltr">A file name, not taken</bdi></small></span></div></li><li data-n="10"><div></div></li><li data-n="11"><div>SHA-256 of the attachment</div></li><li data-n="12"><div><span class="g"><b>275a021bbfb6489e54d471899f7db9d1<wbr>663fc695ec2fe2a2c4538aabf651fd0f</b><small><bdi dir="ltr">SHA-256 hash</bdi></small></span></div></li></ol></section>
+  <section class="s wrap"><h2>The list that comes out</h2><p>Nine indicators. Two of them are your own, and each of the other seven has a place in your systems where you look for it.</p><div class="scroll"><table class="tab stack led"><thead><tr><th scope="col">As the report has it</th><th scope="col">Kind</th><th scope="col">Line</th><th scope="col">Where to look for it</th></tr></thead><tbody><tr><th scope="row"><bdi dir="ltr">mx[.]parcel-desk[.]example</bdi></th><td data-h="Kind">Domain</td><td data-h="Line">1</td><td data-h="Where to look for it">The mail gateway, for other messages from the same server</td></tr><tr><th scope="row"><bdi dir="ltr">203[.]0[.]113[.]66</bdi></th><td data-h="Kind">IPv4 address</td><td data-h="Line">2</td><td data-h="Where to look for it">The firewall and the mail gateway</td></tr><tr class="own"><th scope="row"><bdi dir="ltr"><s>mail.office.example</s></bdi></th><td data-h="Kind">Domain</td><td data-h="Line">3</td><td data-h="Where to look for it">This is your own mail server. Ghirbal cannot know that, so take it out before somebody blocks it</td></tr><tr class="own"><th scope="row"><bdi dir="ltr"><s>10.14.2.7</s></bdi></th><td data-h="Kind">IPv4 address</td><td data-h="Line">3</td><td data-h="Where to look for it">This is inside your network, and one button hides it</td></tr><tr><th scope="row"><bdi dir="ltr">notice[at]parcel-desk[.]example</bdi></th><td data-h="Kind">Email address</td><td data-h="Line">4</td><td data-h="Where to look for it">The mailboxes, to see who received it</td></tr><tr><th scope="row"><bdi dir="ltr">parcel-desk[.]example</bdi></th><td data-h="Kind">Domain</td><td data-h="Line">4</td><td data-h="Where to look for it">The DNS logs. It was taken out of the sender’s address</td></tr><tr><th scope="row"><bdi dir="ltr">hxxps://pay[.]parcel-desk[.]example/q?id=88231</bdi></th><td data-h="Kind">Link</td><td data-h="Line">8</td><td data-h="Where to look for it">The proxy logs, to see who followed it</td></tr><tr><th scope="row"><bdi dir="ltr">pay[.]parcel-desk[.]example</bdi></th><td data-h="Kind">Domain</td><td data-h="Line">8</td><td data-h="Where to look for it">The DNS logs. It was taken out of the link</td></tr><tr><th scope="row"><bdi dir="ltr">275a021bbfb6489e54d471899f7db9d1<wbr>663fc695ec2fe2a2c4538aabf651fd0f</bdi></th><td data-h="Kind">SHA-256 hash</td><td data-h="Line">12</td><td data-h="Where to look for it">The computers of the staff, through the EDR</td></tr></tbody></table></div></section>
+  <section class="s wrap"><h2>The format you take it away in</h2><p>Ghirbal saves what is left on the list in four formats. Here is the same address in each.</p><ul class="fm"><li><b>Text list</b><code>203[.]0[.]113[.]66</code><span>For a ticket or an email</span></li><li><b>CSV</b><code>&quot;ip&quot;,&quot;203.0.113.66&quot;,&quot;&quot;</code><span>For a sheet you go through with colleagues</span></li><li><b>JSON</b><code>&quot;ip&quot;: [&quot;203.0.113.66&quot;]</code><span>For a script of your own</span></li><li><b>STIX 2.1</b><code>[ipv4-addr:value = &#x27;203.0.113.66&#x27;]</code><span>For a threat intelligence platform, and for sharing with others</span></li></ul></section>
+  <section class="s wrap"><h2>How it recognizes each kind</h2><ul class="kinds"><li><b>IPv4 address</b><code>203.0.113.66</code><p>Four numbers, none of them over 255</p></li><li><b>IPv6 address</b><code>2001:db8::7d3a</code><p>Whatever the browser accepts as one</p></li><li><b>Domain</b><code>parcel-desk.example</code><p>Parts with dots between them, unless the last is a file ending</p></li><li><b>Link</b><code>hxxp://parcel-desk[.]example</code><p>Begins with http or ftp, and is read when defanged too</p></li><li><b>MD5 hash</b><code>44d88612fea8a8…</code><p>32 digits from 0 to f</p></li><li><b>SHA-1 hash</b><code>3395856ce81f2b…</code><p>40 of them</p></li><li><b>SHA-256 hash</b><code>275a021bbfb648…</code><p>64 of them</p></li><li><b>Email address</b><code>notice@parcel-desk.example</code><p>A name, an @ and a domain</p></li><li><b>Vulnerability</b><code>CVE-2024-21412</code><p>CVE, the year and the number</p></li><li><b>ATT&amp;CK technique</b><code>T1566.001</code><p>Begins with T1. The T0 techniques for industrial systems are missed</p></li><li><b>Registry key</b><code>HKCU\Software\…\Run</code><p>Begins with one of the root names, such as HKLM</p></li><li><b>Bitcoin wallet</b><code>bc1qar0srrr7xf…</code><p>Begins with 1, 3 or bc1</p></li></ul></section>
+  <section class="s wrap halves"><div><h2>What misleads it</h2><ul class="limits"><li>A version number such as 120.0.0.0 looks like an address and gets on the list.</li><li>A name that ends in zip, mov or sh is taken for a file, unless it stands in a link or after an @.</li><li>Text in base64 goes by unread. Decode it before you paste it.</li><li>It knows the shape of an indicator and not whether it is hostile. Check before you block.</li></ul></div><div><h2>Start</h2><ul class="rows"><li>Paste the text or open a file such as an .eml or a .log. The result follows as you type.</li><li>Load the sample fills the box with an invented incident that holds every kind.</li><li>The text stays in your browser. Pressing VirusTotal or another name beside an indicator does send that one indicator there.</li></ul></div></section>
+  <section class="s wrap"><h2>In my textbook</h2><p>Chapter 19 of <a href="https://cyberingulf.3li.info/">Cybersecurity in the Gulf</a> follows indicators to the operations centre and, once an incident is over, to the national CERT. Ghirbal is the part of it you can try by hand. A new kind of indicator is tried here on a real text before I write about it there.</p></section>
 </main>
-<footer class="foot">
-  <div class="wrap">
-    <div><h2>Disclaimer</h2><p>Ghirbal is independent work by Ali AlEnezi. It runs in your browser and does not send the text you paste. The lookup links do send an indicator to another site when you press them. A match has the shape of an indicator and is not proof that it is hostile. Do not use the results to test systems you do not own or have no written permission to test.</p></div>
-    <ul>
-      <li><a href="../">Home</a></li>
-      <li><a href="https://github.com/SiteQ8/Ghirbal">Code on GitHub</a></li>
-      <li><a href="https://github.3li.info">All the tools</a></li>
-    </ul>
-  </div>
-</footer>
+<footer class="foot"><div class="wrap"><div><p>Ghirbal is the work of <a href="https://3li.info">Ali AlEnezi</a>, a senior security architect in Kuwait. The name is Arabic for a sieve, and the email on this page is made up.</p></div><ul><li><a href="https://github.com/SiteQ8/Ghirbal">Code on GitHub</a></li><li><a href="https://github.3li.info/">My other tools</a></li></ul></div></footer>
 </body>
 </html>

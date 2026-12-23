@@ -1,22 +1,16 @@
-<!-- logo -->
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="about/logo-dark.svg">
-    <img src="about/logo.svg" height="84" alt="Ghirbal">
-  </picture>
-</p>
-<!-- /logo -->
+# <img src="about/mark.svg" width="36" height="36" alt="" align="center"> Ghirbal (غربال)
 
-# Ghirbal (غربال)
+<!-- film -->
+![Ten seconds of Ghirbal: the source of a phishing email goes in, and nine indicators come out, written so that nobody opens them by mistake](about/flow.gif)
 
-Ghirbal is Arabic for a sieve. Paste a log, the source of an email, a threat report or
-a ransom note, and it keeps the indicators of compromise: sorted by type, without
-repeats, and ready for your own report. It is for SOC, forensics and threat
-intelligence analysts, and the text you paste never leaves the browser.
+Paste a log or an email and it pulls out the addresses, links and hashes.
 
-**Open it: https://siteq8.github.io/Ghirbal/**
+**[Open it](https://siteq8.github.io/Ghirbal/)** | [How it works](https://siteq8.github.io/Ghirbal/about/) | [بالعربية](#بالعربية)
+<!-- /film -->
 
-![Ghirbal with its sample incident, 28 indicators in twelve types](docs/screenshots/02-sifted.png)
+Ghirbal is Arabic for a sieve. It takes a threat report or a ransom note as well, keeps
+the indicators of compromise and sorts them by type, without repeats. It is made for SOC,
+forensics and threat intelligence analysts, and the text never leaves the browser.
 
 ## What it does
 
@@ -31,11 +25,11 @@ intelligence analysts, and the text you paste never leaves the browser.
   multicast and reserved IPv4 addresses, and those a carrier shares between its
   customers (`cgnat`), carry a tag and can be hidden.
 - **Leaves out file names**: `invoice.docx` is not taken for a domain.
+- **Keeps a name with a borrowed letter whole**, in the form it has in DNS, so a Cyrillic
+  letter in a domain comes out as `xn--…`.
 - **Links to the sites where analysts look an indicator up**, for all types but email
   addresses and registry keys.
 - **Exports** CSV, JSON, a STIX 2.1 bundle or a plain list, defanged.
-
-![The same results, defanged and without the private addresses](docs/screenshots/03-defanged.png)
 
 ## Use
 
@@ -86,41 +80,31 @@ industrial systems, which begin with T0, are missed. Check before you block.
 `node tests/extract.test.js` asks the page's own code what it takes out of a few lines.
 
 <!-- about -->
-## The author and the book
+## In my textbook
 
-<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
+<a href="https://cyberingulf.3li.info/"><img src="about/books-en.webp" width="280" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-Ghirbal is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
+Chapter 19 of my textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/), follows indicators to the operations centre and, once an incident is over, to the national CERT. Ghirbal is the part of it you can try by hand. A new kind of indicator is tried here on a real text before I write about it there.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). New kinds of indicator, and new ways of writing them, keep turning up in reports. None goes into the chapter before its pattern has been tried in Ghirbal on real text. It adds:
-
-- A small example in secure design: a tool that handles sensitive text in the browser and sends none of it to a server (chapter 9, Application Security and Open Banking)
-- Twelve types of indicator, and how each is recognised in a text (chapter 19, Security Operations, Threat Intelligence and Incident Response)
-- An exercise on an invented incident: take out its indicators and share them as STIX (chapter 19, Security Operations, Threat Intelligence and Incident Response)
-
-The [About page](https://siteq8.github.io/Ghirbal/about/) shows where each of these lands in the book.
+Ghirbal is the work of [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait. [My other tools](https://github.3li.info/)
 
 <br clear="both">
 
 <div dir="rtl">
 
-## عن الأداة والكتاب
+## بالعربية
 
-<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
+<!-- film-ar -->
+الصق السجل أو الرسالة فيستخرج لك العناوين والروابط والبصمات.
 
-غربال أداة للمحلل يلصق فيها سجلا أو تقريرا أو رسالة مشبوهة، فتستخرج منها مؤشرات الاختراق مرتبة بأنواعها وتكتبها كتابة آمنة لا تفتح بالضغط.
+**[افتحها](https://siteq8.github.io/Ghirbal/)** | [شرحها](https://siteq8.github.io/Ghirbal/about/ar/)
+<!-- /film-ar -->
 
-الأداة من إعداد [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
+<a href="https://gulfcyber.3li.info/"><img src="about/books-ar.webp" width="280" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+فصل مراقبة الأمن في كتابي [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/) يشرح أين تقع مؤشرات الاختراق من استخبارات التهديدات، وغربال هو الجزء الذي تجربه بيدك، ولا أكتب هناك عن نوع جديد قبل أن أجربه هنا على نص حقيقي.
 
-تظهر في التقارير أنواع جديدة من المؤشرات وطرق جديدة في كتابتها، ولا يدخل شيء منها في الفصل قبل أن يجرب نمطه في غربال على نص حقيقي.
-
-- مثال صغير في التطوير الآمن: أداة تعالج بيانات حساسة في المتصفح ولا ترسلها إلى خادم (الفصل 9، أمن التطبيقات والتطوير الآمن)
-- اثنا عشر نوعا من مؤشرات الاختراق وكيف يعرف كل منها في النص (الفصل 14، مراقبة الأمن والعمليات الأمنية)
-- تمرين على حادثة مختلقة: استخراج مؤشراتها وتجهيزها للمشاركة بصيغة STIX (الفصل 15، الاستجابة للحوادث والتحقيق الرقمي)
-
-في [صفحة عن الأداة](https://siteq8.github.io/Ghirbal/about/ar/) موضع كل إضافة من فصول الكتاب.
+غربال من عمل [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات في الكويت، و[هذه بقية أدواتي](https://github.3li.info/ar/).
 
 <br clear="both">
 

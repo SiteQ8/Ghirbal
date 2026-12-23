@@ -3,118 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ghirbal: sift the indicators out of any text</title>
+<title>Ghirbal: take the indicators out of a text</title>
 <meta name="description" content="Paste logs, the source of an email or a threat report. Ghirbal picks out the addresses, domains, hashes, CVE numbers and ATT&amp;CK techniques, reads and writes them defanged, and exports CSV, JSON or STIX 2.1. Everything happens in the browser.">
 <meta name="author" content="Ali AlEnezi">
 <style>
-@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('about/fonts/alexandria-latin-400.woff2') format('woff2'); }
-@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('about/fonts/alexandria-latin-600.woff2') format('woff2'); }
-@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('about/fonts/alexandria-arabic-600.woff2') format('woff2'); unicode-range: U+0600-06FF; }
+@font-face{font-family:"Mada";font-style:normal;font-weight:400;font-display:swap;src:url("about/fonts/mada-arabic-400-normal.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Mada";font-style:normal;font-weight:600;font-display:swap;src:url("about/fonts/mada-arabic-600-normal.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Mada";font-style:normal;font-weight:700;font-display:swap;src:url("about/fonts/mada-arabic-700-normal.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Albert Sans";font-style:normal;font-weight:400;font-display:swap;src:url("about/fonts/albert-sans-latin-400-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Albert Sans";font-style:normal;font-weight:600;font-display:swap;src:url("about/fonts/albert-sans-latin-600-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inconsolata";font-style:normal;font-weight:400;font-display:swap;src:url("about/fonts/inconsolata-latin-400-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inconsolata";font-style:normal;font-weight:600;font-display:swap;src:url("about/fonts/inconsolata-latin-600-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* Ghirbal: a work sheet. The text on one side, the list that comes out of it on the other. One green for what can be pressed and counted */
 :root {
-  color-scheme: dark;
-  --bg: #1d1a11; --deep: #14120b; --raised: #28241a; --line: #3f3a2b; --edge: #6d664f;
-  --ink: #f5f1e6; --soft: #c0b9a5; --faint: #968e78; --grain: #ffd36b; --on-grain: #1d1a11; --warn: #ffb38a;
-  --sans: 'Alexandria', system-ui, sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+  --ground: #f4f8f5; --sheet: #ffffff; --fill: #e5eee8; --line: #c2d5ca; --rim: #74897d; --ink: #10241a; --soft: #40544a; --green: #1b6847; --deep: #0f1f17; --warn: #80580d;
+  --sans: 'Albert Sans', 'Mada', system-ui, sans-serif; --mono: 'Inconsolata', 'Mada', ui-monospace, Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; overflow-x: clip; }
 html { scroll-padding-top: 16px; }
-body { background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--sans); }
+body { background: var(--ground); color: var(--ink); font: 400 16px/1.55 var(--sans); }
 h1, h2, p, ul { margin: 0; padding: 0; }
 ul { list-style: none; }
 h1, h2 { font-weight: 600; text-wrap: balance; }
 p { text-wrap: pretty; }
-a { color: var(--grain); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 4px; }
 button, input, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--grain); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 [hidden] { display: none !important; }
-.wrap { width: min(1360px, 100% - 2 * clamp(16px, 4vw, 40px)); margin-inline: auto; }
+.wrap { width: min(1360px, 100% - 2 * clamp(16px, 3vw, 40px)); margin-inline: auto; }
 
-.top { background: var(--deep); border-bottom: 1px solid var(--line); }
-.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; min-height: 76px; padding-block: 12px; }
-.brand { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); font-weight: 600; font-size: 20px; text-decoration: none; }
-.brand img { width: 44px; height: 44px; }
-.brand [lang] { color: var(--grain); }
-.top nav { display: flex; gap: 0 24px; }
-.top nav :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: none; border: 0; color: var(--soft); font-size: 15px; text-decoration: none; cursor: pointer; }
-.top nav :is(a, button):hover { color: var(--ink); }
+.top { background: var(--sheet); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; min-height: 64px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; font-weight: 600; font-size: 22px; line-height: 1; text-decoration: none; }
+.brand img { width: 34px; height: 34px; }
+.brand [lang] { color: var(--soft); font-weight: 400; font-size: 24px; }
+.top nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.top nav :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; padding: 0; background: none; border: 0; text-decoration: none; cursor: pointer; }
+.top nav :is(a, button):hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 
-/* the bench: what goes in on one side, what is left in the sieve on the other */
-.bench { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; padding-block: 48px 72px; align-items: start; }
-h1 { font-size: clamp(30px, 1.2rem + 1.9vw, 42px); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
-.say { margin-top: 16px; color: var(--soft); font-size: 17px; }
-.paste { margin-top: 28px; }
-.paste-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 8px; }
-.paste-head label { font-weight: 600; }
-#inMeta { color: var(--faint); font-size: 14px; }
-#input { display: block; width: 100%; min-height: 360px; padding: 16px; resize: vertical; background: var(--deep); border: 1px solid var(--edge); border-radius: 4px; font: 13.5px/1.7 var(--mono); }
-#input::placeholder { color: var(--faint); }
+/* what goes in on one side, what comes out on the other */
+.bench { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px clamp(28px, 3.4vw, 56px); padding-block: 30px 72px; align-items: start; }
+h1 { font-size: clamp(22px, 1rem + 1vw, 30px); line-height: 1.25; letter-spacing: -.01em; }
+.paste { margin-top: 8px; }
+.paste-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 16px; margin-bottom: 14px; color: var(--soft); }
+#inMeta { font-size: 15px; font-variant-numeric: tabular-nums; }
+#input { display: block; width: 100%; min-height: 400px; padding: 14px 16px; resize: vertical; background: var(--sheet); border: 1px solid var(--rim); border-radius: 0; font: 15.5px/1.6 var(--mono); }
+#input:focus { border-color: var(--green); }
+#input::placeholder { color: var(--soft); opacity: 1; }
 .go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.btn { min-height: 44px; padding: 8px 16px; background: var(--raised); border: 1px solid var(--line); border-radius: 4px; font-size: 15px; line-height: 1.3; cursor: pointer; }
-.btn:hover { border-color: var(--edge); }
-.btn:active { background: var(--deep); }
-.btn:disabled { color: var(--faint); cursor: default; border-color: var(--line); }
-.btn.main { background: var(--grain); border-color: var(--grain); color: var(--on-grain); font-weight: 600; }
-.btn[aria-pressed='true'] { background: var(--grain); border-color: var(--grain); color: var(--on-grain); font-weight: 600; }
+.btn { min-height: 44px; padding: 6px 16px; background: none; border: 1px solid var(--rim); border-radius: 0; line-height: 1.3; cursor: pointer; }
+.btn:hover { background: var(--fill); border-color: var(--green); }
+.btn:disabled { color: var(--soft); cursor: default; border-color: var(--line); background: none; }
+.btn.main, .btn[aria-pressed='true'] { background: var(--green); border-color: var(--green); color: #fff; font-weight: 600; }
+.btn.main:hover, .btn[aria-pressed='true']:hover { background: var(--deep); border-color: var(--deep); }
 
-/* the twelve meshes of the sieve */
-.mesh { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-inline-start: 1px solid var(--line); }
-.mesh li { border-inline-end: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--faint); font-size: 15px; }
-.mesh li:not(:has(a)), .mesh a { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 16px; }
-.mesh b { font-weight: 400; }
+/* the twelve kinds and how many of each */
+.mesh { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(16px, 2vw, 28px); border-top: 2px solid var(--ink); }
+.mesh li { border-bottom: 1px solid var(--line); color: var(--soft); }
+.mesh li:not(:has(a)), .mesh a { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 44px; line-height: 1.25; }
+.mesh b { font-weight: 400; font-variant-numeric: tabular-nums; }
 .mesh a { color: var(--ink); text-decoration: none; }
-.mesh a b { color: var(--grain); font-weight: 600; font-size: 18px; line-height: 1; }
-.mesh a:hover { background: var(--raised); }
+.mesh a b { color: var(--green); font-weight: 600; font-size: 20px; }
+.mesh a:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 
-.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.tools .btn { min-height: 40px; padding: 6px 12px; font-size: 14px; }
-.find { flex: 1 1 160px; min-height: 40px; min-width: 0; padding: 6px 12px; background: var(--deep); border: 1px solid var(--edge); border-radius: 4px; font-size: 14px; }
-.find::placeholder { color: var(--faint); }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.tools .btn { padding: 4px 14px; }
+.find { flex: 1 1 110px; min-height: 44px; min-width: 0; padding: 4px 14px; background: var(--sheet); border: 1px solid var(--rim); border-radius: 0; }
+.find::placeholder { color: var(--soft); opacity: 1; }
 .exports { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.exports > span { color: var(--soft); font-size: 14px; }
 
-.group { margin-top: 32px; }
+.group { margin-top: 26px; }
 .group h2 { font-size: 17px; }
-.group h2 button { display: flex; align-items: baseline; gap: 12px; width: 100%; min-height: 44px; padding: 8px 0; background: none; border: 0; border-bottom: 1px solid var(--edge); font-weight: 600; text-align: start; cursor: pointer; }
-.group h2 b { flex: 1; color: var(--grain); font-weight: 600; }
-.group h2 svg { width: 16px; height: 16px; align-self: center; fill: none; stroke: var(--soft); stroke-width: 1.8; }
+.group h2 button { display: flex; align-items: baseline; gap: 10px; width: 100%; min-height: 44px; padding: 8px 0; background: none; border: 0; border-bottom: 1px solid var(--ink); font-weight: 600; text-align: start; cursor: pointer; }
+.group h2 b { flex: 1; color: var(--green); font-weight: 600; font-variant-numeric: tabular-nums; }
+.group h2 svg { width: 15px; height: 15px; align-self: center; fill: none; stroke: var(--soft); stroke-width: 1.6; }
 .group [aria-expanded='false'] svg { transform: rotate(-90deg); }
-.group li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 8px 0; border-bottom: 1px solid var(--line); }
-.val { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; font: 14px/1.7 var(--mono); }
-.tag { color: var(--warn); font-size: 14px; }
-.links { display: flex; flex-wrap: wrap; gap: 0 16px; }
-.links a { display: inline-flex; align-items: center; min-height: 32px; color: var(--soft); font-size: 14px; text-decoration-color: var(--edge); }
-.links a:hover { color: var(--ink); }
-.copy { min-height: 32px; padding: 0; background: none; border: 0; color: var(--grain); font-size: 14px; cursor: pointer; }
+.group li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.val { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; font: 400 16.5px/1.5 var(--mono); }
+.tag { color: var(--warn); font-weight: 600; font-size: 15px; }
+.links { display: flex; flex-wrap: wrap; gap: 0 14px; }
+.links a { display: inline-flex; align-items: center; min-height: 30px; color: var(--soft); font-size: 15px; text-decoration-color: var(--line); }
+.links a:hover { color: var(--ink); text-decoration-color: currentColor; }
+.copy { min-height: 30px; padding: 0; background: none; border: 0; color: var(--green); font-weight: 600; font-size: 15px; cursor: pointer; }
 .copy:hover { text-decoration: underline; text-underline-offset: 4px; }
-.empty { margin-top: 32px; color: var(--soft); }
+.empty { margin-top: 26px; color: var(--soft); }
+#input, .val, .know code { font-variant-ligatures: none; }
 
-.know { padding-block: 56px 64px; background: var(--deep); border-top: 1px solid var(--line); }
-.know h2 { font-size: 26px; line-height: 1.3; }
+.know { padding-block: 56px 64px; background: var(--sheet); border-top: 1px solid var(--line); }
+.know h2 { font-size: 26px; line-height: 1.3; letter-spacing: -.01em; }
 .know h2 + p { max-width: 68ch; margin-top: 8px; color: var(--soft); }
-.scroll { margin-top: 28px; overflow-x: auto; }
-.know table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 15px; }
-.know :is(th, td) { padding: 12px 24px 12px 0; border-top: 1px solid var(--line); text-align: start; vertical-align: baseline; font-weight: 400; }
+.scroll { margin-top: 24px; overflow-x: auto; }
+.know table { width: 100%; min-width: 620px; border-collapse: collapse; }
+.know :is(th, td) { padding: 10px 24px 10px 0; border-top: 1px solid var(--line); text-align: start; vertical-align: baseline; font-weight: 400; }
 .know thead th { color: var(--soft); border: 0; }
+.know tbody tr:first-child > * { border-top-color: var(--ink); }
 .know tbody th { font-weight: 600; }
-.know td { color: var(--soft); }
-.know code { font: 14px/1.6 var(--mono); }
+.know code { font: 16px/1.5 var(--mono); }
 
-.foot { padding-block: 32px 40px; border-top: 1px solid var(--line); background: var(--deep); color: var(--soft); font-size: 15px; }
+.foot { padding-block: 24px 34px; border-top: 1px solid var(--line); color: var(--soft); }
 .foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; }
 .foot p { max-width: 72ch; }
 
-#toast { position: fixed; inset-block-end: 24px; inset-inline-start: 50%; translate: -50% 0; padding: 10px 18px; background: var(--grain); color: var(--on-grain); border-radius: 4px; font-size: 15px; font-weight: 600; visibility: hidden; opacity: 0; }
+#toast { position: fixed; inset-block-end: 24px; inset-inline-start: 50%; translate: -50% 0; padding: 10px 20px; background: var(--deep); color: #fff; font-weight: 600; visibility: hidden; opacity: 0; }
 #toast.show { visibility: visible; opacity: 1; }
 
 /* the text stays beside a long list */
-@media (min-width: 1081px) and (min-height: 780px) { .bench > :first-child { position: sticky; top: 24px; } }
-@media (max-width: 1080px) { .bench { grid-template-columns: minmax(0, 1fr); gap: 40px; padding-block: 36px 56px; } #input { min-height: 260px; } }
+@media (min-width: 861px) and (min-height: 620px) { .bench > :first-child { position: sticky; top: 16px; } }
+@media (min-width: 861px) and (max-width: 1120px) { .mesh { font-size: 15px; } }
+@media (max-width: 860px) { .bench { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 24px 56px; } #input { min-height: 230px; } }
 @media (max-width: 560px) {
-  .mesh { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mesh li { font-size: 14px; }
-  .mesh li:not(:has(a)), .mesh a { padding: 12px 10px; gap: 6px; }
-  .go .btn { padding-inline: 12px; }
+  .top .wrap { padding-block: 8px 2px; }
+  .top nav { width: 100%; gap: 0 20px; }
+  .mesh { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; }
+  .go .btn { flex: 1 1 auto; padding-inline: 14px; }
   .find { flex-basis: 100%; }
   .group li { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
   .val, .links { grid-column: 1; }
@@ -126,20 +129,20 @@ h1 { font-size: clamp(30px, 1.2rem + 1.9vw, 42px); line-height: 1.2; letter-spac
   .know tbody { display: block; }
   .know tr { display: block; padding: 12px 0; border-top: 1px solid var(--line); }
   .know :is(tbody th, td) { display: block; padding: 0; border: 0; }
-  .know td::before { content: attr(data-l) ': '; color: var(--faint); }
+  .know td::before { content: attr(data-l) ': '; color: var(--soft); }
 }
 </style>
 <link rel="icon" type="image/svg+xml" href="about/mark.svg">
-<meta property="og:image" content="https://siteq8.github.io/Ghirbal/about/share.jpg">
+<meta property="og:image" content="https://siteq8.github.io/Ghirbal/about/share-en.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="about/guide.css">
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="./"><img src="about/mark.svg" width="44" height="44" alt=""><span>Ghirbal</span><span lang="ar" dir="rtl">غربال</span></a>
+    <a class="brand" href="./"><img src="about/mark.svg" width="34" height="34" alt=""><span>Ghirbal</span><span lang="ar" dir="rtl">غربال</span></a>
     <nav aria-label="Site">
-      <a class="sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a>
+      <a class="sq-l" href="about/"><span data-l="ar" lang="ar">كيف يعمل</span><span data-l="en" lang="en">How it works</span></a>
       <button type="button" class="sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button>
       <a href="https://github.com/SiteQ8/Ghirbal">GitHub</a>
     </nav>
@@ -149,10 +152,9 @@ h1 { font-size: clamp(30px, 1.2rem + 1.9vw, 42px); line-height: 1.2; letter-spac
 <main>
   <div class="wrap bench">
     <section>
-      <h1>Sift the indicators out of any text</h1>
-      <p class="say">Paste logs, the source of an email or a threat report. Ghirbal picks out the addresses, names, hashes and CVE numbers in it. The text never leaves your browser.</p>
+      <h1>Take the indicators out of a text</h1>
       <div class="paste">
-        <div class="paste-head"><label for="input">Raw text</label><span id="inMeta" role="status"></span></div>
+        <div class="paste-head"><label for="input">A log, an email or a report. It stays in your browser.</label><span id="inMeta" role="status"></span></div>
         <textarea id="input" spellcheck="false" autocomplete="off" placeholder="Paste anything here. Defanged text is read as it is:
 hxxps://evil[.]example, 203.0.113[.]42, admin[at]corp[.]example"></textarea>
         <div class="go">
@@ -364,7 +366,7 @@ function render(){
   index.innerHTML=cells;results.innerHTML=groups;
   const typed=$('input').value.trim(),found=TYPES.some(t=>extracted[t.key].size);
   $('empty').hidden=total>0;
-  $('empty').textContent=!typed?'Nothing sifted yet. Paste a text, or load the sample to see how it works.':found?'Nothing left with this filter.':'No indicators in this text.';
+  $('empty').textContent=!typed?'Nothing here yet. Paste a text, or load the sample to see how it works.':found?'Nothing left with this filter.':'No indicators in this text.';
   for(const id of ['csvBtn','jsonBtn','stixBtn','listBtn']) $(id).disabled=!total;
 }
 
